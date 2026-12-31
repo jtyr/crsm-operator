@@ -1,39 +1,55 @@
-name: Pull Request Validation
+name: PR
 
 on:
   pull_request:
-    branches:
-      - main
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  pre-commit:
+  preCommit:
     name: Pre-commit
+    uses: jtyr/shared-workflows/.github/workflows/pre-commit.yaml@f493e12fba072bd28404bf903463a9cfe9179a04 # 0.8.0
+    with:
+      installGo: true
+
+  prTitle:
+    name: PR title
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          fetch-depth: 0
+      - name: Check PR title
+        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Setup Go
-        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
-        with:
-          go-version-file: go.mod
+  dockerBuild:
+    name: Docker build
+    uses: jtyr/shared-workflows/.github/workflows/docker-build.yaml@f493e12fba072bd28404bf903463a9cfe9179a04 # 0.8.0
+    with:
+      path: .
+      # The real version is calculated by the release
+      version: 0.0.0-pr
 
-      - name: Run pre-commit
-        uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
-        with:
-          extra_args: --from-ref origin/main --to-ref HEAD
-
-  e2e-test:
+  e2eTest:
     name: E2E test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Go
-        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
 

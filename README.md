@@ -14,6 +14,21 @@ steps it and allows the used to specify the `CustomResourceStateMetric`
 Kubernetes resources and then inject those into a `ConfigMap` that's processed
 by the Kube State Metrics exporter.
 
+## Usage
+
+The operator is published as a Docker image:
+
+```shell
+docker pull ghcr.io/jtyr/docker/crsm-operator
+```
+
+The easiest way to install it is the [Helm
+chart](https://github.com/jtyr/helm-charts/tree/main/charts/crsm-operator):
+
+```shell
+helm install crsm-operator oci://ghcr.io/jtyr/helm/helm-charts/crsm-operator
+```
+
 ## Getting Started
 
 ### Prerequisites
@@ -125,7 +140,16 @@ is manually re-applied afterwards.
 
 ## Contributing
 
-Please create a PR to extend this opearator.
+Please create a PR to extend this operator. Its title must follow [Conventional
+Commits](https://www.conventionalcommits.org/) because it defines the version of
+the release:
+
+- `fix: ...` releases a patch version.
+- `feat: ...` releases a minor version.
+- `feat!: ...` releases a major version.
+- Other types (e.g. `docs`, `chore`) don't release anything.
+
+Run `pre-commit install` to check also the commit messages.
 
 **NOTE:** Run `make help` for more information on all potential `make` targets
 
