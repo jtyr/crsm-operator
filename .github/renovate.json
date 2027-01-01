@@ -1,48 +1,52 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "helpers:pinGitHubActionDigests"
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "customManagers:githubActionsVersions",
+    ":semanticCommits"
   ],
-  "dependencyDashboard": true,
-  "pre-commit": {
-    "enabled": true
-  },
   "labels": [
     "renovate"
   ],
+  "pre-commit": {
+    "enabled": true
+  },
+  "minimumReleaseAge": "7 days",
   "packageRules": [
     {
-      "matchManagers": [
-        "pre-commit"
-      ],
-      "addLabels": [
-        "pre-commit"
-      ]
-    },
-    {
-      "matchManagers": [
-         "gomod"
-      ],
-      "addLabels": [
-        "gomod"
-      ]
-    },
-    {
-      "matchManagers": [
-        "github-actions"
-      ],
-      "addLabels": [
-        "github-actions"
-      ]
-    },
-    {
+      "description": "Automerge everything except major updates",
       "matchUpdateTypes": [
         "minor",
         "patch",
         "pin",
+        "pinDigest",
         "digest"
       ],
       "automerge": true
+    },
+    {
+      "description": "Don't wait for releases of our own repositories",
+      "matchPackageNames": [
+        "ghcr.io/jtyr/**",
+        "jtyr/**"
+      ],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Release updates of the operator",
+      "matchFileNames": [
+        "Dockerfile",
+        "go.mod"
+      ],
+      "semanticCommitType": "fix"
+    },
+    {
+      "description": "Don't release updates used only by the tests",
+      "matchPackageNames": [
+        "github.com/onsi/**"
+      ],
+      "semanticCommitType": "chore"
     }
   ]
 }
